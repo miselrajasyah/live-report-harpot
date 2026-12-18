@@ -2,17 +2,22 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Live Report Studio · PM 23 A Villa Trawas</title>
-<meta name="claude:search" content="Generator twibbon dan overlay Instagram Story 9:16 bertema Harry Potter untuk PM 23 A UNESA, Makrab Villa Trawas. Unggah foto atau video, lihat bingkai Live Report dengan lampu REC berkedip, lalu ekspor video WEBM atau PNG transparan. Tampilan perkamen tua, emas, dan biru tengah malam seperti Daily Prophet dan Marauder's Map.">
+<title>Live Report Studio · PM 23 A Villa Pacet</title>
+<meta name="claude:search" content="Generator twibbon dan overlay Instagram Story 9:16 bertema Harry Potter untuk PM 23 A UNESA, Makrab Villa Pacet. Unggah foto atau video, lihat bingkai Live Report dengan lampu REC berkedip, lalu ekspor video WEBM atau PNG transparan. Tampilan perkamen tua, emas, dan biru tengah malam seperti Daily Prophet dan Marauder's Map.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@700&family=Patrick+Hand&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{box-sizing:border-box;color-scheme:dark;--gold:#d4af37;--gl:#f3d97a;--ink:#080b1e;--card:#12183a;--line:#3a3361;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{box-sizing:border-box;color-scheme:dark;--gold:#d4af37;--gl:#f3d97a;--ink:#080b1e;--card:#12183a;--line:#3a3361}
 *,*::before,*::after{box-sizing:inherit}
-html,body{margin:0;background:var(--ink);color:#efe4c4;font-family:Cinzel,Georgia,serif}
-.stage{height:68vh;display:flex;justify-content:center;padding:12px 12px 0}
+html,body{margin:0;height:100%;background:var(--ink);color:#efe4c4;font-family:Cinzel,Georgia,serif;overflow:hidden}
+.app{height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.stage{height:50dvh;flex:none;display:flex;justify-content:center;padding:8px 10px 6px}
 canvas{height:100%;max-width:100%;aspect-ratio:9/16;border:2px solid var(--gold);border-radius:10px;touch-action:none;cursor:grab;background:#000}
-.panel{max-width:620px;margin:0 auto;padding:14px 14px 28px;display:grid;gap:14px}
+.dock{flex:1;min-height:0;display:flex;flex-direction:column;background:#0d1230;border-top:1px solid var(--gold)}
+.tabs{display:flex;gap:6px;padding:8px 10px 6px}
+.tabs button{flex:1;padding:9px 4px;font-size:13px}
+.pane{display:none;flex:1;min-height:0;overflow-y:auto;padding:4px 12px calc(14px + env(safe-area-inset-bottom,0px));gap:12px;align-content:start}
+.pane.on{display:grid}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .lbl{font-size:13px;width:100%;color:var(--gl)}
 button,select,.file{font:inherit;font-size:14px;color:#efe4c4;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}
@@ -20,48 +25,58 @@ button.on{background:var(--gold);color:#1a1230;border-color:var(--gold)}
 button.main{background:#8f1020;border-color:#d4af37;flex:1 1 100%;font-size:15px;padding:13px}
 button.main:disabled{opacity:.7}
 button.alt{flex:1 1 100%;border-color:var(--gold);padding:13px}
-.file{display:inline-block;background:var(--gold);color:#1a1230;border-color:var(--gold);flex:1 1 100%;text-align:center;padding:13px}
+.file{display:block;background:var(--gold);color:#1a1230;border-color:var(--gold);text-align:center;padding:13px}
 input[type=file]{display:none}
 input[type=range]{flex:1;accent-color:var(--gold)}
-small{color:#a99fcf;font-family:Georgia,serif;line-height:1.5}
 input.t{flex:1 1 100%;font:inherit;font-size:14px;color:#efe4c4;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 12px}
-body.clean .panel{display:none}
+small{color:#a99fcf;font-family:Georgia,serif;line-height:1.5}
+body.clean .dock{display:none}
+body.clean .app{display:block}
 body.clean .stage{height:100dvh;padding:0}
 body.clean canvas{border:0;border-radius:0}
 #hint{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#000a;padding:8px 14px;border-radius:20px;font-size:13px;display:none;pointer-events:none}
 body.clean #hint{display:block;animation:f 4s forwards}
 @keyframes f{0%,70%{opacity:1}100%{opacity:0}}
+@media (min-width:820px){.app{flex-direction:row}.stage{height:100%;flex:1;padding:14px}.dock{flex:0 0 400px;border-top:0;border-left:1px solid var(--gold)}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js"></script>
 </head>
 <body>
+<div class="app">
 <div class="stage"><canvas id="cv" width="1080" height="1920" aria-label="Pratinjau bingkai Live Report 9:16"></canvas></div>
-<div id="hint">Ketuk layar untuk keluar dari mode bersih</div>
-<div class="panel">
+<div class="dock">
+<nav class="tabs"><button class="on" data-tab="pa">Media</button><button data-tab="pb">Teks</button><button data-tab="pc">Frame</button><button data-tab="pd">Ekspor</button></nav>
+<section class="pane on" id="pa">
   <label class="file">Unggah foto atau video<input id="up" type="file" accept="image/*,video/*"></label>
+  <div class="row"><span class="lbl">Latar pratinjau</span><button data-m="media" class="on">Foto/Video</button><button data-m="check">Kotak transparan</button><button data-m="green">Greenscreen</button></div>
+  <div class="row"><span class="lbl">Zoom (seret kanvas untuk menggeser)</span><input id="zoom" type="range" min="1" max="4" step="0.01" value="1"><button id="reset">Atur ulang</button></div>
+</section>
+<section class="pane" id="pb">
   <div class="row"><span class="lbl">Judul, caption &amp; lokasi story</span>
-    <input class="t" id="ti" type="text" value="PM 23 A • VILLA TRAWAS" maxlength="34" placeholder="Judul utama">
-    <input class="t" id="ca" type="text" maxlength="90" placeholder="Caption story (opsional)">
-    <input class="t" id="lo" type="text" value="VILLA TRAWAS" maxlength="22" placeholder="Lokasi"></div>
-  <div class="row"><span class="lbl">Latar pratinjau</span>
-    <button data-m="media" class="on">Foto/Video</button><button data-m="check">Kotak transparan</button><button data-m="green">Greenscreen</button></div>
-  <div class="row"><span class="lbl">Warna bingkai</span>
-    <button data-t="mid" class="on">Midnight &amp; Gold</button><button data-t="rav">Ravenclaw Navy</button></div>
-  <div class="row"><span class="lbl">Zoom (seret kanvas untuk menggeser)</span>
-    <input id="zoom" type="range" min="1" max="4" step="0.01" value="1"><button id="reset">Atur ulang</button></div>
-  <div class="row"><span class="lbl">Geser frame atas &amp; bawah (makin besar makin dekat tepi)</span><input id="to" type="range" min="0" max="170" value="104"><input id="bo" type="range" min="0" max="170" value="104"></div>
-  <div class="row"><label class="lbl" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="snd" checked>Sertakan suara dari video saat ekspor (hilangkan centang untuk mute)</label></div>
+  <input class="t" id="ti" type="text" value="PM 23 A • VILLA Pacet" maxlength="34" placeholder="Judul utama">
+  <input class="t" id="ca" type="text" maxlength="90" placeholder="Caption story (opsional)">
+  <input class="t" id="lo" type="text" value="VILLA Pacet" maxlength="22" placeholder="Lokasi"></div>
+</section>
+<section class="pane" id="pc">
+  <div class="row"><span class="lbl">Warna bingkai</span><button data-t="mid" class="on">Midnight &amp; Gold</button><button data-t="rav">Ravenclaw Navy</button></div>
+  <div class="row"><span class="lbl">Frame atas (makin kanan makin dekat tepi)</span><input id="to" type="range" min="0" max="170" value="104"></div>
+  <div class="row"><span class="lbl">Frame bawah (makin kanan makin dekat tepi)</span><input id="bo" type="range" min="0" max="170" value="104"></div>
+</section>
+<section class="pane" id="pd">
   <div class="row"><span class="lbl">Durasi video</span>
     <select id="dur"><option value="0" selected>Otomatis (ikuti durasi video)</option><option value="10">10 detik</option><option value="12">12 detik</option><option value="15">15 detik</option><option value="30">30 detik</option><option value="45">45 detik</option><option value="60">1 menit</option></select></div>
-  <div class="row">
-    <button class="main" id="bv">Ekspor Live Report Video (.WEBM)</button>
+  <div class="row"><label class="lbl" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="snd" checked>Sertakan suara video (hilangkan centang untuk mute)</label></div>
+  <div class="row"><button class="main" id="bv">Ekspor Live Report Video (.MP4)</button>
     <button class="alt" id="bp">Unduh bingkai transparan (.PNG)</button>
     <button class="alt" id="bc">Mode rekam layar bersih</button></div>
-  <small>PNG selalu berlatar transparan dan hanya berisi bingkai. WEBM tidak mendukung transparansi, jadi mode Kotak transparan diekspor sebagai greenscreen #00FF00 untuk di-key di CapCut. Ekspor berjalan real-time: video diputar sekali dari awal sampai akhir, jadi lama ekspor sama dengan durasi video. Biarkan tab tetap terbuka.</small>
-</div>
+  <small>MP4 dirender frame demi frame di 30 fps, jadi hasilnya mulus walau HP sedang berat. PNG selalu transparan. Mode Kotak transparan diekspor sebagai greenscreen #00FF00. Biarkan tab tetap terbuka saat merender.</small>
+</section>
+</div></div>
+<div id="hint">Ketuk layar untuk keluar dari mode bersih</div>
 <script>
 const W=1080,H=1920,cv=document.getElementById('cv'),c=cv.getContext('2d'),$=id=>document.getElementById(id);
 const TH={mid:{bg:'#0a0e24',bg2:'#1c1546',gold:'#d4af37',gl:'#f3d97a'},rav:{bg:'#0a1b45',bg2:'#173a86',gold:'#c9a24b',gl:'#ecd592'}};
-let AC,AD,topOff=104,botOff=104,th='mid',mode='media',media=null,zoom=1,px=0,py=0,recording=false,rs=0,dur=12;
+let AC,AD,srcFile,rendering=false,topOff=104,botOff=104,th='mid',mode='media',media=null,zoom=1,px=0,py=0,recording=false,rs=0,dur=12;
 const t0=performance.now(),vid=document.createElement('video');
 vid.muted=true;vid.loop=true;vid.playsInline=true;
 
@@ -392,6 +407,7 @@ function bird(k,x,y,fl,t){
 function draw(t,o){c.clearRect(0,0,W,H);if(o!=='png')bg(o);frame(t)}
 
 function loop(){
+  if(rendering)return requestAnimationFrame(loop);
   const t=recording?(performance.now()-rs)/1000:(performance.now()-t0)/1000;
   draw(t,recording?'vid':'prev');
   if(recording)$('bv').textContent='Merekam… '+Math.max(0,Math.ceil(dur-t))+' dtk';
@@ -402,7 +418,7 @@ loop();
 // kontrol
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $('up').onchange=e=>{
-  const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);
+  const f=e.target.files[0];if(!f)return;srcFile=f;const u=URL.createObjectURL(f);
   if(f.type.startsWith('video')){vid.src=u;vid.play().catch(()=>{});media=vid}
   else{const im=new Image();im.onload=()=>media=im;im.src=u}
   zoom=1;px=py=0;$('zoom').value=1;
@@ -420,25 +436,69 @@ $('bp').onclick=()=>{draw(.2,'png');cv.toBlob(b=>dl(b,'live-report-frame-1080x19
 $('bc').onclick=()=>document.body.classList.add('clean');
 cv.addEventListener('click',()=>{if(document.body.classList.contains('clean')&&!drag)document.body.classList.remove('clean')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('clean')});
-$('bv').onclick=()=>{
+function exportRec(){
   if(recording)return;
   if(!window.MediaRecorder||!cv.captureStream){alert('Browser ini belum mendukung perekaman video. Coba Chrome, atau gunakan mode rekam layar bersih.');return}
   dur=+$('dur').value||(media===vid&&isFinite(vid.duration)?vid.duration:12);
-  const mt=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+  const mt=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
   const st=cv.captureStream(30);
   if(media===vid&&$('snd').checked){try{
     if(!AC){AC=new AudioContext();AD=AC.createMediaStreamDestination();AC.createMediaElementSource(vid).connect(AD)}
     AC.resume();vid.muted=false;AD.stream.getAudioTracks().forEach(a=>st.addTrack(a))}catch(e){}}
   const mr=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:8e6}),ch=[];
   mr.ondataavailable=e=>e.data.size&&ch.push(e.data);
-  mr.onstop=()=>{if(media===vid)vid.loop=true;recording=false;$('bv').disabled=false;$('bv').textContent='Ekspor Live Report Video (.WEBM)';dl(new Blob(ch,{type:'video/webm'}),'live-report-trawas.webm')};
+  mr.onstop=()=>{if(media===vid)vid.loop=true;recording=false;$('bv').disabled=false;$('bv').textContent='Ekspor Live Report Video (.MP4)';dl(new Blob(ch,{type:mt}),'live-report-Pacet.'+(mt.indexOf('mp4')>=0?'mp4':'webm'))};
   const auto=media===vid&&!+$('dur').value,fin=()=>{if(mr.state==='recording')mr.stop()};
   const go=()=>{recording=true;rs=performance.now();$('bv').disabled=true;mr.start();
     if(auto)vid.onended=()=>{vid.onended=null;setTimeout(fin,150)};
     setTimeout(fin,dur*1000+(auto?2500:0))};
   const st0=()=>vid.play().then(go).catch(go);
   if(media===vid){vid.loop=!auto;vid.pause();if(vid.currentTime>0){vid.onseeked=()=>{vid.onseeked=null;st0()};vid.currentTime=0}else st0()}else go();
+}
+const seek=(v,t)=>new Promise(r=>{if(Math.abs(v.currentTime-t)<.002)return r();v.onseeked=()=>{v.onseeked=null;r()};v.currentTime=t});
+const tick=()=>new Promise(r=>setTimeout(r,0));
+$('bv').onclick=async()=>{
+  if(recording||rendering)return;
+  const isV=media===vid&&isFinite(vid.duration);
+  const D=Math.min(+$('dur').value||(isV?vid.duration:12),180),FPS=30,N=Math.round(D*FPS),b=$('bv'),lab=b.textContent;
+  const cfg={codec:'avc1.640032',width:W,height:H,bitrate:10e6,framerate:FPS};
+  let ok=false;try{ok=!!(window.VideoEncoder&&window.Mp4Muxer&&(await VideoEncoder.isConfigSupported(cfg)).supported)}catch(e){}
+  if(!ok){exportRec();return}
+  rendering=true;b.disabled=true;
+  try{
+    let ab=null;const acfg={codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:128000};
+    if(isV&&$('snd').checked&&window.AudioEncoder&&srcFile){try{
+      const ac=new AudioContext({sampleRate:48000});ab=await ac.decodeAudioData(await srcFile.arrayBuffer());ac.close();
+      if(!(await AudioEncoder.isConfigSupported(acfg)).supported)ab=null}catch(e){ab=null}}
+    const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H},...(ab?{audio:{codec:'aac',numberOfChannels:2,sampleRate:48000}}:{}),fastStart:'in-memory'});
+    const ve=new VideoEncoder({output:(ch,m)=>mux.addVideoChunk(ch,m),error:console.error});
+    ve.configure(cfg);
+    if(isV)vid.pause();
+    for(let i=0;i<N;i++){
+      const t=i/FPS;
+      if(isV)await seek(vid,t%vid.duration);
+      draw(t,'vid');
+      const fr=new VideoFrame(cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});
+      ve.encode(fr,{keyFrame:i%60===0});fr.close();
+      while(ve.encodeQueueSize>8)await tick();
+      if(i%4===0){b.textContent='Merender '+Math.round(i/N*100)+'%';await tick()}
+    }
+    await ve.flush();
+    if(ab){const ae=new AudioEncoder({output:(c2,m)=>mux.addAudioChunk(c2,m),error:console.error});
+      ae.configure(acfg);
+      const tot=Math.min(ab.length,Math.floor(D*48000)),Lc=ab.getChannelData(0),Rc=ab.numberOfChannels>1?ab.getChannelData(1):Lc;
+      for(let i=0;i<tot;i+=4800){const n=Math.min(4800,tot-i),d=new Float32Array(n*2);d.set(Lc.subarray(i,i+n),0);d.set(Rc.subarray(i,i+n),n);
+        ae.encode(new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(i/48000*1e6),data:d}))}
+      await ae.flush()}
+    mux.finalize();
+    dl(new Blob([mux.target.buffer],{type:'video/mp4'}),'live-report-Pacet.mp4');
+  }catch(e){alert('Ekspor MP4 gagal: '+(e.message||e))}
+  rendering=false;b.disabled=false;b.textContent=lab;
+  if(isV){vid.currentTime=0;vid.play().catch(()=>{})}
 };
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.tab))});
 </script>
 </body>
 </html>
