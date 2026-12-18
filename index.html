@@ -29,6 +29,7 @@ button.alt{flex:1 1 100%;border-color:var(--gold);padding:13px}
 input[type=file]{display:none}
 input[type=range]{flex:1;accent-color:var(--gold)}
 input.t{flex:1 1 100%;font:inherit;font-size:14px;color:#efe4c4;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 12px}
+.val{min-width:56px;text-align:right;font-family:"Space Mono",monospace;font-size:15px;color:var(--gl)}
 small{color:#a99fcf;font-family:Georgia,serif;line-height:1.5}
 body.clean .dock{display:none}
 body.clean .app{display:block}
@@ -49,7 +50,7 @@ body.clean #hint{display:block;animation:f 4s forwards}
 <section class="pane on" id="pa">
   <label class="file">Unggah foto atau video<input id="up" type="file" accept="image/*,video/*"></label>
   <div class="row"><span class="lbl">Latar pratinjau</span><button data-m="media" class="on">Foto/Video</button><button data-m="check">Kotak transparan</button><button data-m="green">Greenscreen</button></div>
-  <div class="row"><span class="lbl">Zoom (seret kanvas untuk menggeser)</span><input id="zoom" type="range" min="1" max="4" step="0.01" value="1"><button id="reset">Atur ulang</button></div>
+  <div class="row"><span class="lbl">Zoom (seret kanvas untuk menggeser)</span><input id="zoom" type="range" min="1" max="4" step="0.01" value="1"><b class="val" id="zv">1.00×</b><button id="reset">Atur ulang</button></div>
 </section>
 <section class="pane" id="pb">
   <div class="row"><span class="lbl">Judul, caption &amp; lokasi story</span>
@@ -59,8 +60,9 @@ body.clean #hint{display:block;animation:f 4s forwards}
 </section>
 <section class="pane" id="pc">
   <div class="row"><span class="lbl">Warna bingkai</span><button data-t="mid" class="on">Midnight &amp; Gold</button><button data-t="rav">Ravenclaw Navy</button></div>
-  <div class="row"><span class="lbl">Frame atas (makin kanan makin dekat tepi)</span><input id="to" type="range" min="0" max="170" value="104"></div>
-  <div class="row"><span class="lbl">Frame bawah (makin kanan makin dekat tepi)</span><input id="bo" type="range" min="0" max="170" value="104"></div>
+  <div class="row"><span class="lbl">Frame atas (makin kanan makin dekat tepi)</span><input id="to" type="range" min="0" max="170" value="104"><b class="val" id="tov">104</b></div>
+  <div class="row"><span class="lbl">Frame bawah (makin kanan makin dekat tepi)</span><input id="bo" type="range" min="0" max="170" value="104"><b class="val" id="bov">104</b></div>
+  <div class="row"><button class="alt" id="rf">Atur ulang frame</button></div>
 </section>
 <section class="pane" id="pd">
   <div class="row"><span class="lbl">Durasi video</span>
@@ -68,6 +70,7 @@ body.clean #hint{display:block;animation:f 4s forwards}
   <div class="row"><label class="lbl" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="snd" checked>Sertakan suara video (hilangkan centang untuk mute)</label></div>
   <div class="row"><button class="main" id="bv">Ekspor Live Report Video (.MP4)</button>
     <button class="alt" id="bp">Unduh bingkai transparan (.PNG)</button>
+    <button class="alt" id="bf">Unduh foto + bingkai (.PNG)</button>
     <button class="alt" id="bc">Mode rekam layar bersih</button></div>
   <small>MP4 dirender frame demi frame di 30 fps, jadi hasilnya mulus walau HP sedang berat. PNG selalu transparan. Mode Kotak transparan diekspor sebagai greenscreen #00FF00. Biarkan tab tetap terbuka saat merender.</small>
 </section>
@@ -408,6 +411,7 @@ function draw(t,o){c.clearRect(0,0,W,H);if(o!=='png')bg(o);frame(t)}
 
 function loop(){
   if(rendering)return requestAnimationFrame(loop);
+  $('zv').textContent=zoom.toFixed(2)+'×';$('tov').textContent=topOff;$('bov').textContent=botOff;
   const t=recording?(performance.now()-rs)/1000:(performance.now()-t0)/1000;
   draw(t,recording?'vid':'prev');
   if(recording)$('bv').textContent='Merekam… '+Math.max(0,Math.ceil(dur-t))+' dtk';
@@ -434,6 +438,8 @@ cv.onpointermove=e=>{if(!drag)return;const k=W/cv.getBoundingClientRect().width;
 cv.onpointerup=()=>drag=null;
 $('bp').onclick=()=>{draw(.2,'png');cv.toBlob(b=>dl(b,'live-report-frame-1080x1920.png'))};
 $('bc').onclick=()=>document.body.classList.add('clean');
+$('bf').onclick=()=>{if(!media){alert('Unggah foto atau video dulu.');return}const m=mode;mode='media';draw(.2,'vid');mode=m;cv.toBlob(b=>dl(b,'live-report-foto-1080x1920.png'))};
+$('rf').onclick=()=>{topOff=botOff=104;$('to').value=104;$('bo').value=104};
 cv.addEventListener('click',()=>{if(document.body.classList.contains('clean')&&!drag)document.body.classList.remove('clean')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('clean')});
 function exportRec(){
